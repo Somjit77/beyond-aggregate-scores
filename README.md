@@ -4,7 +4,7 @@ Research code and interactive supplement for *Beyond Aggregate Scores*. The expl
 
 - [Read the paper (PDF)](docs/beyond-aggregate-scores.pdf) or [view the paper on OpenReview](https://openreview.net/forum?id=OZpePWW0Vj).
 - [Run the training code](code/README.md).
-- [Browse the result tables](docs/assets/) or [inspect the paper source](paper/main.tex).
+- [Browse the result tables](docs/assets/).
 - [Research code license](code/LICENSE).
 
 ## Interactive supplement
