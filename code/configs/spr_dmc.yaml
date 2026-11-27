@@ -1,0 +1,72 @@
+algorithm:
+  name: spr_dmc
+
+environment:
+  domain_name: walker
+  task_name: walk
+  pre_transform_image_size: 100
+  image_size: 84
+  action_repeat: 2
+  frame_stack: 3
+  seed: 1
+
+training:
+  total_steps: 500000
+  warmup_steps: 1000
+  batch_size: 128
+  replay_capacity: 100000
+  discount: 0.99
+  actor_update_frequency: 2
+  critic_target_update_frequency: 2
+  critic_tau: 0.01
+  init_temperature: 0.1
+  reward_scale: 1.0
+  reward_noise_std: 0.0
+  evaluation_interval: 10000
+  alpha_lr: 0.0001
+  alpha_beta: 0.5
+  actor_lr: 0.001
+  actor_beta: 0.9
+  critic_lr: 0.001
+  critic_beta: 0.9
+  encoder_lr: 0.001
+  encoder_tau: 0.05
+  data_augs: crop
+  jumps: 6
+  augmentation: [crop, intensity]
+  aug_prob: 1.0
+  target_augmentation: 1
+  eval_augmentation: 0
+  momentum_tau: 0.01
+  momentum_encoder: 1
+  shared_encoder: 0
+  local_spr: 0
+  global_spr: 1
+  classifier: q_l1
+  final_classifier: linear
+  q_l1_type: [value, advantage]
+  reward_loss_weight: 0.0
+  model_rl_weight: 0.0
+  model_spr_weight: 5.0
+  t0_spr_loss_weight: 0.0
+  dynamics_blocks: 0
+  residual_tm: 0.0
+  norm_type: bn
+  renormalize: 1
+  time_offset: 0
+
+agent:
+  hidden_dim: 1024
+  encoder_feature_dim: 50
+  num_layers: 4
+  num_filters: 32
+  detach_encoder: false
+  encoder_type: pixel
+  latent_dim: 128
+
+logging:
+  log_dir: ./logs/spr_dmc
+  log_interval: 1000
+  save_tb: false
+  save_video: false
+  save_model: true

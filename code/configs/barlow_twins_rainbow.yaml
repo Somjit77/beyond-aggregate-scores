@@ -1,0 +1,46 @@
+algorithm:
+  name: barlow_twins_rainbow
+  ssl_type: barlow_twins
+
+environment:
+  game: pong
+  seed: 1
+  frame_stack: 4
+
+training:
+  total_steps: 50000000
+  warmup_steps: 20000
+  batch_size: 32
+  replay_capacity: 1000000
+  replay_frequency: 4
+  learning_rate: 0.0000625
+  discount: 0.99
+  multi_step: 3
+  target_update: 8000
+  atoms: 51
+  v_min: -10.0
+  v_max: 10.0
+  priority_alpha: 0.5
+  priority_beta: 0.4
+  adam_eps: 0.00015
+  reward_clip: 1
+  reward_noise_std: 0.0
+  reward_scale: 1.0
+
+agent:
+  architecture: canonical
+  hidden_size: 512
+  noisy_std: 0.1
+  # Barlow Twins specific parameters
+  ssl_lambda: 0.1  # Weight for SSL loss
+  ssl_update_freq: 1  # Update frequency for SSL
+  ssl_latent_dim: 128  # Latent dimension for SSL
+  ssl_proj_dim: 64  # Projection dimension for Barlow Twins
+  ssl_lambda_bt: 0.0051  # Barlow Twins lambda parameter
+
+logging:
+  log_dir: ./logs/barlow_twins_rainbow
+  log_interval: 10000
+  save_tb: true
+  save_video: false
+  save_model: true

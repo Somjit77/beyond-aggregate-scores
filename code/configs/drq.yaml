@@ -1,0 +1,32 @@
+algorithm:
+  name: drq
+
+environment:
+  game: pong
+  frame_stack: 4
+  seed: 1
+
+training:
+  total_steps: 100000
+  evaluation_interval: 2500
+  batch_size: 32
+  replay_capacity: 100000
+  min_replay_size: 1600
+  learning_rate: 0.0001
+  adam_eps: 0.00015
+  discount: 0.99
+  num_aug: 1
+  intensity_scale: 0.1
+  target_update: 1
+  exploration_steps: 5000
+  multi_step: 10
+  reward_clip: 1
+  reward_scale: 1.0
+  reward_noise_std: 0.0
+
+agent:
+  exploration_start: 1.0
+  exploration_end: 0.05
+
+logging:
+  log_dir: ./logs/drq

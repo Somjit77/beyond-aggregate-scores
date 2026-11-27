@@ -1,0 +1,58 @@
+algorithm:
+  name: atc_rainbow
+  ssl_type: atc
+
+environment:
+  game: ms_pacman
+  seed: 0
+  architecture: canonical
+  history_length: 4
+
+model:
+  atoms: 51
+  V_min: -10
+  V_max: 10
+  hidden_size: 512
+  noisy_std: 0.1
+
+training:
+  total_steps: 50000000
+  warmup_steps: 20000
+  evaluation_interval: 100000
+  replay_frequency: 4
+  target_update: 8000
+  batch_size: 32
+  learning_rate: 0.0000625
+  adam_eps: 0.00015
+  memory_capacity: 100000
+  multi_step: 3
+  discount: 0.99
+  priority_weight: 0.4
+  norm_clip: 10
+  reward_clip: 1
+  reward_noise_std: 0.0
+  reward_scale: 1.0
+  evaluation_size: 500
+
+# ATC-specific parameters (matching rlpyt defaults)
+atc:
+  min_steps_ul: 50000          # Start UL updates after this many steps
+  ul_delta_T: 3                # Time delta for contrastive pairs
+  ul_batch_B: 32               # UL batch size
+  ul_batch_T: 16               # UL sequence length
+  ul_random_shift_prob: 0.1    # Probability of applying random shift
+  ul_random_shift_pad: 4       # Padding for random shift
+  ul_latent_size: 256          # Latent representation size
+  ul_anchor_hidden_sizes: 512  # Hidden size for anchor MLP
+  ul_learning_rate: 0.001      # Learning rate for UL components
+  ul_clip_grad_norm: 10.0      # Gradient clipping for UL
+  ul_target_update_tau: 0.01   # EMA rate for target encoder
+  ul_target_update_interval: 1 # Update target encoder every N steps
+  ul_update_schedule: "constant_1"  # UL update schedule
+
+hardware:
+  disable_cuda: false
+  enable_cudnn: false
+
+logging:
+  log_dir: ./logs/atc_rainbow

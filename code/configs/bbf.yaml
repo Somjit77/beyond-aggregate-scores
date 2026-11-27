@@ -1,0 +1,47 @@
+# BBF Algorithm Configuration for BankHeist
+# Bigger, Better, Faster DQN with SPR
+
+algorithm:
+  name: bbf
+
+environment:
+  game: ms_pacman
+  seed: 8231
+  frame_stack: 4
+  history_length: 4
+  max_episode_length: 27000
+
+training:
+  total_steps: 102000
+  batch_size: 32
+  learning_rate: 0.0001
+  critic_ema_decay: 0.995
+  norm_clip: 10
+  reset_every: 40000
+  evaluation_interval: 5000
+  evaluation_episodes: 10
+  num_envs: 1
+  render: false
+  reward_noise_std: 0.3
+  reward_scale: 10.0
+
+agent:
+  hiddens: 2048
+  scale_width: 4
+  atoms: 51
+  v_min: -10
+  v_max: 10
+
+bbf:
+  initial_discount: 0.97
+  final_discount: 0.997
+  initial_n: 10
+  final_n: 3
+  prefetch_cap: 1
+
+logging:
+  log_dir: ./logs/bbf
+  use_wandb: false
+  wandb_project: Atari-100k-BBF-Final
+
+device: cuda

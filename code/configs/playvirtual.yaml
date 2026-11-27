@@ -1,0 +1,73 @@
+algorithm:
+  name: playvirtual
+
+environment:
+  game: ms_pacman
+  seed: 0
+  gray_scaling: 1
+  frame_stack: 4
+  image_size: 84
+  reward_noise_std: 0.0
+  reward_scale: 1.0
+  clip_reward: 1
+
+training:
+  total_steps: 100000
+  batch_size: 32
+  batch_B: 1
+  batch_T: 1
+  num_logs: 10
+  replay_ratio: 64
+  jumps: 9
+  multi_step: 10
+  target_update_interval: 1
+  target_update_tau: 1.0
+  momentum_tau: 1.0
+  aug_prob: 1.0
+  dropout: 0.0
+  renormalize: 1
+  dynamics_blocks: 0
+  prioritized_replay: 1
+  max_grad_norm: 10.0
+  spr: 1
+  distributional: 1
+  delta_clip: 1.0
+  noisy_nets: 1
+  noisy_std: 0.1
+  momentum_encoder: 1
+  shared_encoder: 0
+  local_spr: 0
+  global_spr: 1
+  augmentation: [shift, intensity]
+  q_l1_type: [value, advantage]
+  reward_loss_weight: 0.0
+  model_rl_weight: 0.0
+  model_spr_weight: 5.0
+  t0_spr_loss_weight: 0.0
+  time_offset: 0
+  fp: true
+  fp_weight: 1.0
+  bp: false
+  bp_weight: 0.0
+  real_cycle: false
+  rc_weight: 0.0
+  virtual_cycle: true
+  vc_weight: 1.0
+  cycle_step: 9
+  aug_num: 2.0
+  space: y
+  aug_type: random
+  warmup: 50000
+  bp_warm: false
+  reward_noise_std: 0.0
+  reward_scale: 1.0
+  min_steps_learn: 2000
+  eps_steps: 2001
+  eps_init: 1.0
+  eps_final: 0.0
+
+logging:
+  log_dir: ./logs/playvirtual
+
+misc:
+  cuda_idx: 0

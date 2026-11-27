@@ -1,0 +1,66 @@
+algorithm:
+  name: atc_sac
+
+environment:
+  domain_name: walker
+  task_name: walk
+  pre_transform_image_size: 100
+  image_size: 84
+  action_repeat: 2
+  frame_stack: 3
+  seed: 1
+
+training:
+  total_steps: 500000
+  warmup_steps: 1000
+  batch_size: 512
+  replay_capacity: 100000
+  discount: 0.99
+  actor_update_frequency: 2
+  critic_target_update_frequency: 2
+  critic_tau: 0.01
+  init_temperature: 0.1
+  reward_scale: 1.0
+  reward_noise_std: 0.0
+  evaluation_interval: 10000
+  alpha_lr: 0.0001
+  alpha_beta: 0.5
+  actor_lr: 0.001
+  actor_beta: 0.9
+  critic_lr: 0.001
+  critic_beta: 0.9
+  encoder_lr: 0.001
+  encoder_tau: 0.05
+  data_augs: identity
+
+agent:
+  hidden_dim: 1024
+  encoder_feature_dim: 50
+  num_layers: 4
+  num_filters: 32
+  detach_encoder: false
+  encoder_type: pixel
+  latent_dim: 128
+
+atc:
+  min_steps_ul: 1000
+  ul_delta_T: 3
+  ul_batch_B: 512
+  ul_batch_T: 16
+  ul_random_shift_prob: 0.1
+  ul_random_shift_pad: 4
+  ul_latent_size: 256
+  ul_anchor_hidden_sizes: 512
+  ul_learning_rate: 0.001
+  ul_clip_grad_norm: 10.0
+  ul_target_update_tau: 0.01
+  ul_target_update_interval: 1
+  ul_update_schedule: constant_1
+  atc_loss_weight: 1.0
+
+logging:
+  log_dir: ./logs/atc_sac
+  log_interval: 1000
+  save_tb: false
+  save_video: false
+  save_model: true

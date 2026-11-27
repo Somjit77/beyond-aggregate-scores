@@ -1,0 +1,42 @@
+# Augmentation-matched RAD control (reviewer 9Tg4): identical to configs/rad_rainbow.yaml
+# except that the augmentation is random shift ALONE, with no intensity jitter, which is
+# the same operation CURL applies to its contrastive views (replication-pad 4, independent
+# random crop back to 84 per sample). Published RAD keeps ['shift', 'intensity'].
+algorithm:
+  name: rad_rainbow
+environment:
+  game: pong
+  seed: 1
+  frame_stack: 4
+training:
+  total_steps: 100000
+  warmup_steps: 20000
+  batch_size: 32
+  replay_capacity: 1000000
+  replay_frequency: 4
+  learning_rate: 6.25e-05
+  discount: 0.99
+  multi_step: 3
+  target_update: 8000
+  atoms: 51
+  v_min: -10.0
+  v_max: 10.0
+  priority_alpha: 0.5
+  priority_beta: 0.4
+  adam_eps: 0.00015
+  reward_clip: 1
+  reward_noise_std: 0.0
+  reward_scale: 1.0
+  augmentation:
+  - shift
+  intensity_scale: 0.1
+agent:
+  architecture: canonical
+  hidden_size: 512
+  noisy_std: 0.1
+logging:
+  log_dir: ./logs/rad_shift
+  log_interval: 10000
+  save_tb: false
+  save_video: false
+  save_model: false

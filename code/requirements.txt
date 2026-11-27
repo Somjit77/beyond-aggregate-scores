@@ -1,0 +1,46 @@
+# SSL-RL Dependencies
+# Core ML/RL libraries
+torch>=1.12.0
+torchvision>=0.13.0
+numpy>=1.21.0
+scipy>=1.7.0
+# Environment libraries
+gymnasium>=0.26.0
+# dmc2gym still depends on classic gym (kept for compatibility)
+gym>=0.26,<0.27
+ale-py>=0.8.0
+opencv-python>=4.5.0  # Or use "module load opencv" instead, if on a HPC cluster
+# DMControl Suite (optional)
+mujoco==3.3.0  # Or use "module load mujoco/3.3.0" instead, if on a HPC cluster
+# Keep this aligned with the cluster MuJoCo module (3.3.0); newer dm_control
+# releases require newer MuJoCo versions and fail at runtime.
+dm_control==1.0.27
+dmc2gym @ git+https://github.com/denisyarats/dmc2gym.git
+kornia>=0.7.0
+scikit-image>=0.21.0
+# Logging and visualization
+tensorboard>=2.8.0
+matplotlib>=3.5.0
+seaborn>=0.11.0
+plotly>=5.0.0
+# Configuration and utilities
+pyyaml>=6.0
+termcolor>=1.1.0
+tqdm>=4.62.0
+colorlog>=6.6.0
+# Optional dependencies for extended functionality
+# wandb>=0.12.0  # For Weights & Biases logging
+# hydra-core>=1.1.0  # Alternative config system
+# neptune-client>=0.16.0  # Neptune logging
+# Development dependencies (uncomment for development)
+# pytest>=6.0.0
+# pytest-cov>=2.12.0
+# black>=22.0.0
+# flake8>=4.0.0
+# mypy>=0.950
+rlpyt @ git+https://github.com/astooke/rlpyt.git@master
+atari-py==0.2.9
+autorom[accept-rom-license]
+
+imageio
+psutil

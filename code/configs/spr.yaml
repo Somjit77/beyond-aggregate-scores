@@ -1,0 +1,30 @@
+algorithm:
+  name: spr
+
+environment:
+  game: ms_pacman
+  seed: 0
+  grayscale: 1
+  frame_stack: 4
+  image_size: 84
+
+training:
+  total_steps: 100000
+  batch_size: 32
+  batch_B: 1
+  batch_T: 1
+  jumps: 5
+  num_logs: 50
+  replay_ratio: 64
+  multi_step: 10
+  target_update_interval: 1
+  target_update_tau: 1.0
+  momentum_tau: 0.01
+  augmentation: [shift, intensity]
+  reward_noise_std: 0.0
+  reward_scale: 1.0
+
+logging:
+  log_dir: ./logs/spr
+misc:
+  cuda_idx: 0

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behavioral Suite Explorer &middot; Self-supervised objectives in deep RL</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><polygon points="16,3 27,10 27,22 16,29 5,22 5,10"/><polygon points="16,9 22,12.5 22,19.5 16,23 10,19.5 10,12.5" class="inner"/></svg>
+      </div>
+      <div>
+        <h1>Behavioral Suite Explorer</h1>
+        <p class="sub">Explore 84 environments · <a href="beyond-aggregate-scores.pdf">Paper (PDF)</a> · <a href="https://openreview.net/forum?id=OZpePWW0Vj">OpenReview</a> · <a href="https://github.com/Somjit77/beyond-aggregate-scores">Code</a></p>
+      </div>
+    </div>
+    <div class="masthead-tools">
+      <div class="seg" id="viewToggle" role="tablist" aria-label="Section"></div>
+      <div class="seg" id="suiteToggle" role="tablist" aria-label="Benchmark suite"></div>
+      <div class="seg" id="themeToggle" role="group" aria-label="Colour theme"></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell" id="viewExplore">
+
+  <aside class="panel controls">
+    <section class="ctl">
+      <h2>Presets</h2>
+      <p class="hint">Curated starting points. Each one sets the axis, metric and algorithm selection.</p>
+      <div class="chips" id="presets"></div>
+    </section>
+
+    <section class="ctl">
+      <h2>Group environments by</h2>
+      <select id="axis" class="select"></select>
+      <p class="hint" id="axisHint"></p>
+    </section>
+
+    <section class="ctl">
+      <h2>Metric</h2>
+      <select id="metric" class="select"></select>
+      <div class="row">
+        <label class="mini">Aggregate
+          <select id="agg" class="select small">
+            <option value="iqm">Interquartile mean</option>
+            <option value="mean">Mean</option>
+            <option value="median">Median</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="metricHint"></p>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-head">
+        <h2>Custom presets</h2>
+        <div class="microbtns">
+          <button class="micro" id="exportCustom" title="Download your groupings and views">Export</button>
+          <label class="micro" for="importCustom" title="Load a previously exported file">Import</label>
+          <input id="importCustom" type="file" accept="application/json" hidden>
+        </div>
+      </div>
+
+      <h3 class="subhead">Your groupings</h3>
+      <div class="chips tight" id="customAxes"></div>
+      <button class="micro wide" id="newAxis">Build a grouping&hellip;</button>
+
+      <h3 class="subhead">Saved views</h3>
+      <div class="chips tight" id="customViews"></div>
+      <div class="row">
+        <input id="viewName" class="select" type="text" placeholder="Name this view&hellip;" autocomplete="off">
+        <button class="micro" id="saveView">Save</button>
+      </div>
+      <p class="hint">A grouping is your own set of categories over the environments. A view remembers the whole screen: grouping, metric, aggregate and algorithm selection.</p>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-head">
+        <h2>Algorithms</h2>
+        <div class="microbtns">
+          <button class="micro" data-sel="core">Core</button>
+          <button class="micro" data-sel="all">All</button>
+          <button class="micro" data-sel="none">None</button>
+        </div>
+      </div>
+      <div id="algos" class="algolist"></div>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-head">
+        <h2>Environments</h2>
+        <span class="count" id="envCount"></span>
+      </div>
+      <input id="search" class="select" type="search" placeholder="Filter by name&hellip;" autocomplete="off">
+      <div class="chips tight" id="catFilter"></div>
+      <button class="micro wide" id="resetEnvs">Reset environment filter</button>
+    </section>
+  </aside>
+
+  <main class="stage">
+
+    <section class="panel viz">
+      <div class="viz-head">
+        <div>
+          <h2 id="radarTitle">Behavioral profile</h2>
+          <p class="hint" id="radarSub"></p>
+        </div>
+        <div class="microbtns">
+          <button class="micro" data-dl="radar">Download SVG</button>
+        </div>
+      </div>
+      <div id="radar" class="chart"></div>
+    </section>
+
+    <section class="panel viz">
+      <div class="viz-head">
+        <div>
+          <h2>Category matrix</h2>
+          <p class="hint">The same numbers as a matrix, coloured by distance from the baseline in each column.</p>
+        </div>
+        <div class="microbtns">
+          <button class="micro" data-dl="bars">Download SVG</button>
+        </div>
+      </div>
+      <div id="bars" class="chart"></div>
+    </section>
+
+    <section class="panel viz">
+      <div class="viz-head">
+        <div>
+          <h2>Per-environment detail</h2>
+          <p class="hint" id="stripSub">Every environment in the current filter, sorted by the leading algorithm.</p>
+        </div>
+        <div class="microbtns">
+          <label class="mini inline">Sort
+            <select id="stripSort" class="select small">
+              <option value="value">By score</option>
+              <option value="name">Alphabetical</option>
+              <option value="spread">By disagreement</option>
+            </select>
+          </label>
+          <button class="micro" data-dl="strip">Download SVG</button>
+        </div>
+      </div>
+      <div id="strip" class="chart"></div>
+    </section>
+
+    <section class="panel viz">
+      <div class="viz-head">
+        <div>
+          <h2>Numbers</h2>
+          <p class="hint">Category aggregates for the current selection.</p>
+        </div>
+        <div class="microbtns">
+          <button class="micro" data-dl="csv">Download CSV</button>
+        </div>
+      </div>
+      <div id="table" class="tablewrap"></div>
+    </section>
+
+    <footer class="foot">
+      <p><strong>How to read this.</strong> The behavioral-suite axes come from the paper's expert labelling. Every other axis is a lens over the same runs, assigned from environment mechanics rather than measured, and is offered for re-aggregation rather than as ground truth. Environments may belong to more than one behavioral class, so category sizes need not sum to the suite size.</p>
+      <p class="dim">Atari 100k, 56 games. DMC 500k, 28 tasks. Five seeds throughout. Uncertainties are standard errors over seeds, propagated to category aggregates over the environments inside the interquartile range.</p>
+    </footer>
+  </main>
+</div>
+
+
+<div class="guide" id="viewGuide" hidden>
+  <article class="panel guide-card">
+
+    <h2 class="g-title">How this works</h2>
+    <p class="g-lede">Every panel on the Explore tab is the same computation seen four ways: take a set of algorithms, take a set of environments, group those environments into categories, turn each raw score into a comparable number, then average within each category. The four controls in the sidebar correspond exactly to those four steps.</p>
+
+    <h3>Get going in three clicks</h3>
+    <ol class="g-steps">
+      <li><b>Pick a preset.</b> <em>The paper's profile</em> reproduces the radar from the manuscript. Everything downstream is editable afterwards.</li>
+      <li><b>Change one thing.</b> Swap the grouping from <em>Behavioral suite</em> to <em>Game genre</em> and watch the same runs re-aggregate.</li>
+      <li><b>Hover anything.</b> Every point, cell and row label carries a tooltip with the value, the environment count and the standard error.</li>
+    </ol>
+
+    <h3>The four controls</h3>
+    <dl class="g-dl">
+      <dt>Suite</dt>
+      <dd>Atari 100k, 56 games, or DMC 500k, 28 tasks. They are separate experiments with separate backbones, so nothing is ever pooled across them.</dd>
+      <dt>Group environments by</dt>
+      <dd>The categories that become radar spokes and matrix columns. <em>Behavioral suite</em> is the paper's expert labelling and is multi-valued, so a game can be both Exploration and Generalization. The mechanical axes, genre, camera, reward density, skill, horizon, body, task family, action dimension and difficulty, place each environment in exactly one category.</dd>
+      <dt>Metric</dt>
+      <dd>How a raw score becomes comparable. See the table below.</dd>
+      <dt>Algorithms</dt>
+      <dd>Click a family heading to toggle the whole family. <em>Core</em> selects the controlled arms that share a backbone; <em>All</em> adds the published agents run at their own configurations.</dd>
+    </dl>
+
+    <h3>Choosing a metric</h3>
+    <dl class="g-dl">
+      <dt>Absolute</dt>
+      <dd>Human-normalized score on Atari, return divided by 1000 on DeepMind Control. Use it when you want numbers that mean the same thing whatever else is selected.</dd>
+      <dt>Min-max</dt>
+      <dd>The best selected algorithm scores 1 in each environment and the worst scores 0. Use it when you care about ordering, as the paper's radar does, remembering that adding or removing an algorithm rescales everyone.</dd>
+      <dt>Difference from baseline</dt>
+      <dd>Absolute score minus Rainbow or pixel SAC on the same environments. Use it when you want to see who beats the unmodified backbone, with zero as the line.</dd>
+      <dt>Raw</dt>
+      <dd>The untransformed environment score. Use it only when a single environment or a single category is in view, since otherwise the scales do not commensurate.</dd>
+    </dl>
+    <p class="g-note">The aggregate defaults to the interquartile mean, which drops the top and bottom quarter of environments before averaging and is what the paper reports. Mean and median are available beside it. Error bars are standard errors over seeds, propagated across the environments that survive the trim.</p>
+
+    <h3>Noise and Scale</h3>
+    <p>The two extra spokes appear only on <em>Behavioral suite</em>, because that is the profile the paper defines them for. Each reward perturbation level is a separate training run from scratch; the spoke aggregates every environment at each level, then averages across levels. On Atari the Noise spoke averages 0.1, 0.3, 1, 3 and 10, and Scale averages 0.001, 0.03, 30 and 1000. On DMC the displayed perturbations follow the plotting defaults: Noise averages 0.1, 1 and 10, and Scale averages 0.001 and 1000. Scale 1 is the unperturbed run. Switch to any other grouping and they disappear, since the sweeps have no agreed reading there.</p>
+
+    <h3>Reading the four panels</h3>
+    <dl class="g-dl">
+      <dt>Behavioral profile</dt>
+      <dd>Shape comparison. Good for spotting an algorithm that is strong on one category and weak on another. Ring labels sit on the empty bisector between the first two spokes.</dd>
+      <dt>Category matrix</dt>
+      <dd>The same numbers, read as magnitudes. Colour is the gap from the baseline within each column, so a column reads as "who beats the backbone here". Add the baseline to the selection to centre on it.</dd>
+      <dt>Per-environment detail</dt>
+      <dd>One row per environment, one dot per algorithm. Sort <em>By disagreement</em> to find the environments where the algorithms differ most, which is usually where the interesting cases are.</dd>
+      <dt>Numbers</dt>
+      <dd>The table behind all three, with the best value in each column highlighted. Download it as CSV.</dd>
+    </dl>
+
+    <h3 id="g-grouping">Building your own grouping</h3>
+    <p>A grouping is your own axis: a named set of categories over the environments. Say you want to ask whether the objectives behave differently on games with a scrolling camera.</p>
+    <ol class="g-steps">
+      <li>In <b>Custom presets</b>, click <b>Build a grouping</b>.</li>
+      <li>Name it, for example <em>Scrolling or not</em>. Optionally set <b>Start from</b> to an existing axis to seed the categories and edit from there rather than starting blank.</li>
+      <li>Type a category name and press <b>Add</b>. Repeat for each one. The selected category is highlighted.</li>
+      <li>With a category selected, tick environments on the right to assign them. Use the filter box together with <b>Add shown</b> to assign several at once, and <b>Remove shown</b> to take them back out.</li>
+      <li>An environment may belong to several categories; the small tags on each row show where it already sits.</li>
+      <li>Click <b>Save grouping</b>. It appears in <em>Group environments by</em> under <b>Your groupings</b> and behaves exactly like a built-in axis.</li>
+    </ol>
+    <p class="g-note">Categories with no environments assigned are dropped on save. Use the pencil on a grouping chip to edit it later, the cross to delete it.</p>
+
+    <h3>Saving and sharing</h3>
+    <p>A <b>view</b> is different from a grouping: it remembers the whole screen, the grouping, metric, aggregate, algorithm selection and category filter. Name it, press <b>Save</b>, and click the chip to restore it. Both groupings and views live in your browser's local storage, so they are per machine. <b>Export</b> writes a JSON file with everything; <b>Import</b> merges one back. Use that to move a taxonomy between machines or hand it to a co-author.</p>
+
+    <h3>Two conventions worth knowing</h3>
+    <p>Environments where every selected algorithm scores identically carry no ordering information, so they are dropped from min-max normalization rather than being scored 0.5. On Atari that affects Montezuma's Revenge, where every algorithm scores zero at 100k steps. The explorer computes category scores directly from the bundled per-environment means.</p>
+
+    <h3>What is measured, and what is not</h3>
+    <p>Only the behavioral classes come from the paper. Genre, camera, skill, horizon, body, task family and difficulty tier are assigned from environment mechanics, not from any measurement. They are a lens for re-aggregation, not ground truth, and anything read off them should be treated as exploratory. The underlying runs are five seeds per configuration throughout.</p>
+
+  </article>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-back" id="modalBack"></div>
+  <div class="modal-card panel">
+    <div class="modal-head">
+      <div>
+        <h2>Build a grouping</h2>
+        <p class="hint">Name it, add categories, then assign environments to the selected category. An environment may sit in more than one.</p>
+      </div>
+      <div class="microbtns">
+        <button class="micro" id="edCancel">Cancel</button>
+        <button class="micro accent" id="edSave">Save grouping</button>
+      </div>
+    </div>
+
+    <div class="modal-row">
+      <input id="edName" class="select" type="text" placeholder="Grouping name, e.g. Paddle vs shooter vs maze" autocomplete="off">
+      <label class="mini inline">Start from
+        <select id="edFromAxis" class="select small"><option value="">blank</option></select>
+      </label>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-col">
+        <h3 class="subhead">Categories</h3>
+        <div id="edCats" class="edcats"></div>
+        <div class="row">
+          <input id="edNewCat" class="select" type="text" placeholder="New category&hellip;" autocomplete="off">
+          <button class="micro" id="edAdd">Add</button>
+        </div>
+        <p class="hint" id="edStatus"></p>
+      </div>
+      <div class="modal-col wide">
+        <div class="ctl-head">
+          <h3 class="subhead">Environments</h3>
+          <div class="microbtns">
+            <button class="micro" id="edSelAll">Add shown</button>
+            <button class="micro" id="edSelNone">Remove shown</button>
+          </div>
+        </div>
+        <input id="edSearch" class="select" type="search" placeholder="Filter environments&hellip;" autocomplete="off">
+        <div id="edEnvs" class="edenvs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
